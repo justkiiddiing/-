@@ -1,11 +1,10 @@
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 const SIZE = 58;
@@ -40,9 +39,8 @@ function gearPath() {
 
 const GEAR = gearPath();
 
-export function MetalGear() {
+export function MetalGear({ onPress }: { onPress: () => void }) {
   'use no memo';
-  const insets = useSafeAreaInsets();
   const rotation = useSharedValue(0);
   const spinStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
@@ -58,9 +56,9 @@ export function MetalGear() {
           duration: 260,
           easing: Easing.out(Easing.cubic),
         });
-        Alert.alert('설정 준비 중');
+        onPress();
       }}
-      style={[styles.hit, { top: insets.top + 10 }]}>
+      style={styles.hit}>
       <View style={styles.shadow} />
       <Animated.View style={spinStyle}>
         <Svg width={SIZE} height={SIZE} viewBox="0 0 64 64">
@@ -88,11 +86,8 @@ export function MetalGear() {
 
 const styles = StyleSheet.create({
   hit: {
-    position: 'absolute',
-    right: 16,
     width: SIZE,
     height: SIZE,
-    zIndex: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
