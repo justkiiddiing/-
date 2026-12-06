@@ -193,14 +193,8 @@ function parseState(raw: string): StudyState {
   }
 }
 
-function canUseAsyncStorage() {
-  if (typeof window !== 'undefined') return true;
-  const os = process.env.EXPO_OS;
-  return os === 'ios' || os === 'android';
-}
-
 async function persist() {
-  if (!canUseAsyncStorage()) return;
+  if (typeof window === 'undefined') return;
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
@@ -240,7 +234,7 @@ export function loadStudyState() {
   if (!loadPromise) {
     loadPromise = (async () => {
       try {
-        if (!canUseAsyncStorage()) return;
+        if (typeof window === 'undefined') return;
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (!dirty && raw) state = parseState(raw);
       } catch {
