@@ -18,16 +18,15 @@
 4. **디톡스 캘린더 & 시간 환급 트래커** — 일일 학습량, 절약한 숏폼 시간, 3색 스탬프, Streak
 5. **학습 성과 리포트** — 많이 틀린 단어 · 어려웠던 표현 시각화
 
-## 기술 스택 (예정)
+## 기술 스택
 
 | 영역 | 선택 |
 |------|------|
-| 앱 | Expo (React Native) |
+| 웹 홈페이지 | Next.js (App Router) + Tailwind CSS |
 | 언어 | TypeScript |
-| 라우팅 | Expo Router |
-| 저장 (초기) | AsyncStorage (로컬) |
+| 아이콘 | lucide-react |
 
-모바일 MVP를 먼저 만들고, 필요하면 웹으로 확장합니다.
+홈페이지 코드는 `web/` 폴더에 있습니다.
 
 ## 개발 로드맵
 
@@ -44,20 +43,18 @@
 
 ## 시작하기
 
-> 현재는 기획(`.cursorrules`) 단계입니다. Expo 앱 생성은 1단계에서 진행합니다.
-
 ### 사전 준비
 
 - [Node.js](https://nodejs.org/) LTS
-- (선택) 스마트폰에 [Expo Go](https://expo.dev/go) 앱
 
-### 실행 (1단계 완료 후)
+### 홈페이지 실행
 
 ```bash
-npx expo start
+cd web
+npm run dev
 ```
 
-터미널에 나오는 QR 코드를 Expo Go로 스캔하면 폰에서 확인할 수 있습니다.
+브라우저에서 [http://localhost:3000](http://localhost:3000) 을 열면 됩니다.
 
 ## 개발 원칙
 
