@@ -14,17 +14,16 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AccountCorner } from '@/components/home/account-corner';
 import { ArmorPanel } from '@/components/home/armor-panel';
 import { CalendarSheet } from '@/components/home/calendar-sheet';
 import { EnergyLines } from '@/components/home/energy-lines';
 import { MechDock, type DockTab } from '@/components/home/mech-dock';
+import { MetalGear } from '@/components/home/metal-gear';
 import { NeonMark } from '@/components/home/neon-mark';
 import { ReviewSheet } from '@/components/home/review-sheet';
 import { RockerSwitch } from '@/components/home/rocker-switch';
 import { ShortsScanner } from '@/components/home/shorts-scanner';
 import { WrongSheet } from '@/components/home/wrong-sheet';
-import { startAccount } from '@/lib/account';
 import { loadStudyState } from '@/lib/study-store';
 
 const LETS_SIZE = 72;
@@ -74,7 +73,6 @@ export default function HomeScreen() {
   useEffect(() => {
     setMounted(true);
     void loadStudyState();
-    startAccount();
     return () => {
       if (scannerTimer.current) clearTimeout(scannerTimer.current);
     };
@@ -136,7 +134,7 @@ export default function HomeScreen() {
         />
         <View style={styles.goGap} />
       </View>
-      <AccountCorner />
+      <MetalGear />
       <MechDock progress={progress} onOpen={setDockTab} />
       <ShortsScanner visible={scannerOpen} onDismiss={() => setScannerOpen(false)} onFinish={powerDown} />
       <CalendarSheet visible={dockTab === 'calendar'} onClose={() => setDockTab(null)} />

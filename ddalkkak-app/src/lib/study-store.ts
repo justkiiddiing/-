@@ -193,8 +193,14 @@ function parseState(raw: string): StudyState {
   }
 }
 
+function canUseDeviceStorage() {
+  if (typeof window !== 'undefined') return true;
+  const os = process.env.EXPO_OS;
+  return os === 'ios' || os === 'android';
+}
+
 async function persist() {
-  if (typeof window === 'undefined') return;
+  if (!canUseDeviceStorage()) return;
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
@@ -202,39 +208,18 @@ async function persist() {
   }
 }
 
-let cloudSync: ((snapshot: StudyState) => void) | null = null;
-let applyingCloud = false;
-
-export function setStudySyncHandler(handler: ((snapshot: StudyState) => void) | null) {
-  cloudSync = handler;
-}
-
-export function getStudyState() {
-  return state;
-}
-
-export async function replaceStudyState(next: StudyState) {
-  applyingCloud = true;
-  dirty = true;
-  state = parseState(JSON.stringify(next));
-  emit();
-  await persist();
-  applyingCloud = false;
-}
-
 function commit(recipe: (prev: StudyState) => StudyState) {
   dirty = true;
   state = recipe(state);
   emit();
   void persist();
-  if (!applyingCloud) cloudSync?.(state);
 }
 
 export function loadStudyState() {
   if (!loadPromise) {
     loadPromise = (async () => {
       try {
-        if (typeof window === 'undefined') return;
+        if (!canUseDeviceStorage()) return;
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (!dirty && raw) state = parseState(raw);
       } catch {

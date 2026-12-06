@@ -5,6 +5,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 const SIZE = 58;
@@ -39,8 +40,9 @@ function gearPath() {
 
 const GEAR = gearPath();
 
-export function MetalGear({ onPress }: { onPress: () => void }) {
+export function MetalGear() {
   'use no memo';
+  const insets = useSafeAreaInsets();
   const rotation = useSharedValue(0);
   const spinStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
@@ -56,9 +58,8 @@ export function MetalGear({ onPress }: { onPress: () => void }) {
           duration: 260,
           easing: Easing.out(Easing.cubic),
         });
-        onPress();
       }}
-      style={styles.hit}>
+      style={[styles.hit, { top: insets.top + 10 }]}>
       <View style={styles.shadow} />
       <Animated.View style={spinStyle}>
         <Svg width={SIZE} height={SIZE} viewBox="0 0 64 64">
@@ -86,8 +87,11 @@ export function MetalGear({ onPress }: { onPress: () => void }) {
 
 const styles = StyleSheet.create({
   hit: {
+    position: 'absolute',
+    right: 16,
     width: SIZE,
     height: SIZE,
+    zIndex: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
