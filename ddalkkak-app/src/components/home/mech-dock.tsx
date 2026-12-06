@@ -1,19 +1,22 @@
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BookOpen, Calendar, Store } from 'lucide-react-native';
+import { BookOpen, Calendar, FileWarning } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const FONT = 'Jua_400Regular';
 
+export type DockTab = 'review' | 'calendar' | 'wrong';
+
 type MechDockProps = {
   progress: SharedValue<number>;
+  onOpen: (tab: DockTab) => void;
 };
 
 const TABS = [
-  { key: 'review', label: '복습노트', Icon: BookOpen, message: '복습노트 준비 중' },
-  { key: 'calendar', label: '캘린더', Icon: Calendar, message: '캘린더 준비 중' },
-  { key: 'shop', label: '상점', Icon: Store, message: '상점 준비 중' },
+  { key: 'review', label: '복습노트', Icon: BookOpen },
+  { key: 'calendar', label: '캘린더', Icon: Calendar },
+  { key: 'wrong', label: '오답노트', Icon: FileWarning },
 ] as const;
 
 function StatusLed({ progress }: { progress: SharedValue<number> }) {
@@ -32,13 +35,13 @@ function StatusLed({ progress }: { progress: SharedValue<number> }) {
 function MechKey({
   label,
   Icon,
-  message,
   progress,
+  onPress,
 }: {
   label: string;
   Icon: (typeof TABS)[number]['Icon'];
-  message: string;
   progress: SharedValue<number>;
+  onPress: () => void;
 }) {
   return (
     <View style={styles.slot}>
@@ -46,7 +49,7 @@ function MechKey({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
-        onPress={() => Alert.alert(message)}
+        onPress={onPress}
         style={({ pressed }) => [styles.key, pressed && styles.keyDown]}>
         <LinearGradient colors={['#323238', '#27272A', '#18181B']} style={StyleSheet.absoluteFill} />
         <StatusLed progress={progress} />
@@ -59,7 +62,7 @@ function MechKey({
   );
 }
 
-export function MechDock({ progress }: MechDockProps) {
+export function MechDock({ progress, onOpen }: MechDockProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -69,8 +72,8 @@ export function MechDock({ progress }: MechDockProps) {
           key={tab.key}
           label={tab.label}
           Icon={tab.Icon}
-          message={tab.message}
           progress={progress}
+          onPress={() => onOpen(tab.key)}
         />
       ))}
     </View>

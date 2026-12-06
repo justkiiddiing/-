@@ -2,7 +2,7 @@ import { Jua_400Regular } from '@expo-google-fonts/jua';
 import { useFonts } from 'expo-font';
 import * as Haptics from 'expo-haptics';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -15,11 +15,16 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArmorPanel } from '@/components/home/armor-panel';
+import { CalendarSheet } from '@/components/home/calendar-sheet';
 import { EnergyLines } from '@/components/home/energy-lines';
-import { MechDock } from '@/components/home/mech-dock';
+import { MechDock, type DockTab } from '@/components/home/mech-dock';
 import { MetalGear } from '@/components/home/metal-gear';
 import { NeonMark } from '@/components/home/neon-mark';
+import { ReviewSheet } from '@/components/home/review-sheet';
 import { RockerSwitch } from '@/components/home/rocker-switch';
+import { ShortsScanner } from '@/components/home/shorts-scanner';
+import { WrongSheet } from '@/components/home/wrong-sheet';
+import { loadStudyState } from '@/lib/study-store';
 
 const LETS_SIZE = 72;
 const GO_SIZE = 124;
@@ -54,6 +59,9 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(false);
   const [isOn, setIsOn] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [dockTab, setDockTab] = useState<DockTab | null>(null);
+  const scannerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const progress = useSharedValue(0);
   const tilt = useSharedValue(0);
 
@@ -64,14 +72,27 @@ export default function HomeScreen() {
 
   useEffect(() => {
     setMounted(true);
+    void loadStudyState();
+    return () => {
+      if (scannerTimer.current) clearTimeout(scannerTimer.current);
+    };
   }, []);
 
   if ((!fontsLoaded && !fontError) || !mounted) {
     return <View style={styles.root} />;
   }
 
+  const powerDown = () => {
+    if (scannerTimer.current) clearTimeout(scannerTimer.current);
+    setScannerOpen(false);
+    setIsOn(false);
+    progress.value = withTiming(0, { duration: 350, easing: Easing.out(Easing.cubic) });
+    tilt.value = withSpring(0, { damping: 16, stiffness: 260, mass: 0.6 });
+  };
+
   const toggle = () => {
     const next = !isOn;
+    if (scannerTimer.current) clearTimeout(scannerTimer.current);
     setIsOn(next);
     progress.value = withTiming(next ? 1 : 0, {
       duration: 350,
@@ -79,6 +100,11 @@ export default function HomeScreen() {
     });
     tilt.value = withSpring(next ? 1 : 0, { damping: 16, stiffness: 260, mass: 0.6 });
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => undefined);
+    if (next) {
+      scannerTimer.current = setTimeout(() => setScannerOpen(true), 400);
+    } else {
+      setScannerOpen(false);
+    }
   };
 
   return (
@@ -109,7 +135,11 @@ export default function HomeScreen() {
         <View style={styles.goGap} />
       </View>
       <MetalGear />
-      <MechDock progress={progress} />
+      <MechDock progress={progress} onOpen={setDockTab} />
+      <ShortsScanner visible={scannerOpen} onDismiss={() => setScannerOpen(false)} onFinish={powerDown} />
+      <CalendarSheet visible={dockTab === 'calendar'} onClose={() => setDockTab(null)} />
+      <ReviewSheet visible={dockTab === 'review'} onClose={() => setDockTab(null)} />
+      <WrongSheet visible={dockTab === 'wrong'} onClose={() => setDockTab(null)} />
     </View>
   );
 }
